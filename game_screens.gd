@@ -34,7 +34,7 @@ func _fit_artwork() -> void:
 func _input(event: InputEvent) -> void:
 	if is_closing:
 		return
-	if event.is_action_pressed("ui_cancel") and not event.is_echo():
+	if event.is_action_pressed("toggle_pause"):
 		if current_screen == Screen.PAUSE:
 			_resume()
 		elif current_screen == Screen.PLAYING and not get_tree().paused:

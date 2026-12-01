@@ -5,7 +5,6 @@
 [ext_resource type="Texture2D" uid="uid://bemykfjl131f4" path="res://assets/bg-near.png" id="3_bg3"]
 [ext_resource type="PackedScene" path="res://player.tscn" id="4_player"]
 [ext_resource type="Texture2D" uid="uid://cvbadrth1tdp7" path="res://assets/gr1.png" id="5_ground"]
-[ext_resource type="PackedScene" path="res://weapon_pickup.tscn" id="8_weapon_pickup"]
 [ext_resource type="Texture2D" uid="uid://cwb38x5er4ytt" path="res://assets/ground1.png" id="11_platforms"]
 [ext_resource type="PackedScene" path="res://wood_platform.tscn" id="14_wood_platform"]
 [ext_resource type="Texture2D" uid="uid://34sblqxvnvh1" path="res://assets/trih.png" id="15_tree"]
@@ -78,7 +77,7 @@ animations = [{
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_first_platform_message"]
 size = Vector2(300, 40)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_4k2k6"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_jq2sk"]
 resource_local_to_scene = true
 size = Vector2(36.3, 112.35)
 
@@ -285,9 +284,11 @@ shape = SubResource("RectangleShape2D_first_platform_message")
 
 [node name="Actors" type="Node2D" parent="." unique_id=1750674778]
 
-[node name="Player" parent="Actors" unique_id=858236133 instance=ExtResource("4_player")]
+[node name="Player" parent="Actors" unique_id=858236133 node_paths=PackedStringArray("attack_prompt_bloom") instance=ExtResource("4_player")]
 position = Vector2(65, 777)
 scale = Vector2(0.4549383, 0.473195)
+starts_armed = true
+attack_prompt_bloom = NodePath("../BloomEnemy4")
 
 [node name="Sprite2D" parent="Actors/Player" index="0"]
 position = Vector2(-2.8962939, -4.7631717)
@@ -296,10 +297,7 @@ scale = Vector2(0.7437046, 0.64884424)
 [node name="CollisionShape2D" parent="Actors/Player" index="1"]
 position = Vector2(14.254038, -66.811386)
 scale = Vector2(5.6120915, 3.8403888)
-shape = SubResource("RectangleShape2D_4k2k6")
-
-[node name="WeaponPickup" parent="Actors" unique_id=697428671 instance=ExtResource("8_weapon_pickup")]
-position = Vector2(1723, 565)
+shape = SubResource("RectangleShape2D_jq2sk")
 
 [node name="BloomEnemy" parent="Actors" unique_id=107363105 instance=ExtResource("28_bloom")]
 position = Vector2(2199, 436)

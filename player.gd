@@ -3,22 +3,26 @@ extends CharacterBody2D
 signal died
 
 const ATTACK_RANGE: float = 180.0
-const ATTACK_LAST_FRAME: int = 10
-const ATTACK_MOVEMENT_FRAME_COUNT: int = 2
 
 @export var speed: float = 750.0
 @export var gravity: float = 1400.0
 @export var jump_velocity: float = 790.0
+## Seconds after walking off a ledge during which a jump is still allowed.
+@export_range(0.0, 0.3, 0.01) var coyote_time: float = 0.20
 const PLAYER_RADIUS: float = 51.0
 const PLAYER_FOOT_EXTENT: float = 51.0
 @export var world_size := Vector2(6400.0, 1080.0)
 @export var spawn_run_distance: float = 120.0
 @export var spawn_run_speed: float = 300.0
+@export var starts_armed: bool = false
+@export var attack_prompt_bloom: Node2D
+@export var attack_prompt_distance: float = 320.0
 
 var spawn_start: Vector2
 var is_spawning: bool = true
 var is_respawning: bool = false
 var is_jumping: bool = false
+var coyote_time_remaining: float = 0.0
 var is_attacking: bool = false
 var has_weapon: bool = false
 var knockback_velocity_x: float = 0.0
@@ -26,6 +30,7 @@ var level_elapsed: float = 0.0
 var is_level_complete: bool = false
 var is_entering_portal: bool = false
 var portal_walk_velocity: float = 0.0
+var attack_prompt_float: Tween
 
 @onready var player_sprite: AnimatedSprite2D = $Sprite2D
 @onready var follow_camera: Camera2D = $Camera2D
@@ -36,6 +41,7 @@ var portal_walk_velocity: float = 0.0
 
 func _ready() -> void:
 	add_to_group("player")
+	has_weapon = starts_armed
 	spawn_start = position
 	# Keep the camera in the player's interpolated transform hierarchy so its
 	# view and the rendered player always use the same 2D interpolation.
@@ -43,15 +49,11 @@ func _ready() -> void:
 	follow_camera.position_smoothing_enabled = false
 	follow_camera.position = Vector2.ZERO
 	reset_physics_interpolation()
-	player_sprite.play("idle")
+	player_sprite.play("idle_armed" if has_weapon else "idle")
 
 func equip_weapon() -> void:
 	has_weapon = true
-	attack_prompt.show()
-	var prompt_float := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).set_loops()
-	prompt_float.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	prompt_float.tween_property(attack_prompt, "position", attack_prompt.position + Vector2(3.0, -5.0), 1.2)
-	prompt_float.tween_property(attack_prompt, "position", attack_prompt.position, 1.2)
+	_show_attack_prompt()
 	if is_jumping:
 		var jump_frame := player_sprite.frame
 		player_sprite.play("jump_armed")
@@ -62,19 +64,26 @@ func equip_weapon() -> void:
 	else:
 		player_sprite.play("idle_armed")
 
+func _show_attack_prompt() -> void:
+	attack_prompt.show()
+	if attack_prompt_float != null:
+		return
+	attack_prompt_float = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).set_loops()
+	attack_prompt_float.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	attack_prompt_float.tween_property(attack_prompt, "position", attack_prompt.position + Vector2(3.0, -5.0), 1.2)
+	attack_prompt_float.tween_property(attack_prompt, "position", attack_prompt.position, 1.2)
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not has_weapon:
 		return
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F:
+	if Input.is_action_just_pressed_by_event("attack", event):
 		_attack()
 
 func _attack() -> void:
-	if not has_weapon or is_attacking or is_jumping or is_respawning or is_spawning or is_level_complete or is_entering_portal:
+	if not has_weapon or is_attacking or is_respawning or is_spawning or is_level_complete or is_entering_portal:
 		return
 	is_attacking = true
 	attack_prompt.hide()
-	velocity.x = 0.0
-	knockback_velocity_x = 0.0
 	player_sprite.play("attack_armed")
 	for enemy in get_tree().get_nodes_in_group("enemy"):
 		if enemy is Node2D and global_position.distance_to(enemy.global_position) <= ATTACK_RANGE:
@@ -116,31 +125,34 @@ func _physics_process(_delta: float) -> void:
 			player_sprite.frame = 2
 			player_sprite.pause()
 
-	var horizontal_direction := float(Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT)) - float(Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT))
-	var can_move_during_attack := not is_attacking or player_sprite.frame < ATTACK_MOVEMENT_FRAME_COUNT or player_sprite.frame == ATTACK_LAST_FRAME
-	if horizontal_direction != 0.0 and can_move_during_attack:
+	var horizontal_direction := Input.get_axis("move_left", "move_right")
+	if horizontal_direction != 0.0:
 		player_sprite.flip_h = horizontal_direction < 0.0
 	if not is_jumping and not is_attacking:
 		var movement_animation := "run" if horizontal_direction != 0.0 else "idle"
 		if has_weapon:
 			movement_animation += "_armed"
 		player_sprite.play(movement_animation)
-	if not can_move_during_attack:
-		knockback_velocity_x = 0.0
-		velocity.x = 0.0
-	else:
-		knockback_velocity_x = move_toward(knockback_velocity_x, 0.0, 1800.0 * _delta)
-		velocity.x = horizontal_direction * speed + knockback_velocity_x
-	if is_on_floor():
+	knockback_velocity_x = move_toward(knockback_velocity_x, 0.0, 1800.0 * _delta)
+	velocity.x = horizontal_direction * speed + knockback_velocity_x
+	var was_grounded := is_on_floor()
+	if was_grounded:
 		velocity.y = 0.0
-		if Input.is_action_just_pressed("ui_accept") and can_move_during_attack:
-			velocity.y = -jump_velocity
-			is_jumping = true
-			if not is_attacking:
-				player_sprite.play("jump_armed" if has_weapon else "jump")
 	else:
 		velocity.y += gravity * _delta
+	if (was_grounded or coyote_time_remaining > 0.0) and Input.is_action_just_pressed("jump"):
+		velocity.y = -jump_velocity
+		is_jumping = true
+		coyote_time_remaining = 0.0
+		if not is_attacking:
+			player_sprite.play("jump_armed" if has_weapon else "jump")
+	else:
+		coyote_time_remaining = maxf(coyote_time_remaining - _delta, 0.0)
 	_move_with_landing_sound()
+	if is_on_floor():
+		coyote_time_remaining = 0.0
+	elif was_grounded and not is_jumping:
+		coyote_time_remaining = coyote_time
 	if is_jumping and is_on_floor():
 		is_jumping = false
 		if not is_attacking:
@@ -156,6 +168,11 @@ func _physics_process(_delta: float) -> void:
 				push_direction = -signf(velocity.x)
 			knockback_velocity_x = push_direction * 350.0
 	position.x = clampf(position.x, PLAYER_RADIUS, world_size.x - PLAYER_RADIUS)
+	if is_instance_valid(attack_prompt_bloom):
+		if has_weapon and not is_attacking and not attack_prompt_bloom.is_dead and global_position.distance_to(attack_prompt_bloom.global_position) <= attack_prompt_distance:
+			_show_attack_prompt()
+		else:
+			attack_prompt.hide()
 	if position.y > world_size.y + PLAYER_RADIUS:
 		_respawn()
 
@@ -200,6 +217,9 @@ func _respawn() -> void:
 		return
 
 	is_respawning = true
+	if is_instance_valid(attack_prompt_bloom):
+		attack_prompt.hide()
+	coyote_time_remaining = 0.0
 	died.emit()
 	is_jumping = false
 	is_attacking = false

@@ -1,7 +1,5 @@
 extends Area2D
 
-const PICKUP_KEY := KEY_E
-
 @export var prompt_float_amplitude := Vector2(3.0, 5.0)
 @export_range(0.1, 5.0, 0.1) var prompt_float_speed := 1.8
 
@@ -26,7 +24,7 @@ func _physics_process(delta: float) -> void:
 	)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if player_in_range != null and event is InputEventKey and event.pressed and not event.echo and event.keycode == PICKUP_KEY:
+	if player_in_range != null and event.is_action_pressed("interact"):
 		_pick_up()
 
 func _on_body_entered(body: Node2D) -> void:
