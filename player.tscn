@@ -1,4 +1,4 @@
-[gd_scene load_steps=30 format=3]
+[gd_scene load_steps=34 format=3]
 
 [ext_resource type="Script" path="res://player.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/player_idle.png" id="2_texture"]
@@ -30,6 +30,8 @@
 
 [ext_resource type="AudioStream" path="res://assets/landing_thump.mp3" id="27_landing"]
 
+
+[ext_resource type="Shader" path="res://fog_blotches.gdshader" id="28_fog_blotches"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_player"]
 animations = [{
@@ -178,6 +180,34 @@ animations = [{
 resource_local_to_scene = true
 size = Vector2(36.3, 112.35)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_health_background"]
+bg_color = Color(0.036, 0.008, 0.017, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.37, 0.12, 0.16, 1)
+corner_radius_top_left = 9
+corner_radius_bottom_right = 9
+corner_detail = 1
+shadow_color = Color(0, 0, 0, 0.75)
+shadow_size = 5
+shadow_offset = Vector2(0, 2)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_health_fill"]
+bg_color = Color(0.48, 0.028, 0.085, 1)
+border_width_top = 2
+border_width_bottom = 2
+border_color = Color(0.65, 0.12, 0.18, 1)
+corner_radius_top_left = 9
+corner_radius_bottom_right = 9
+corner_detail = 1
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_fog_blotches"]
+resource_local_to_scene = true
+shader = ExtResource("28_fog_blotches")
+shader_parameter/spread = 0.0
+
 [node name="Player" type="CharacterBody2D" groups=["player"]]
 z_index = 1
 script = ExtResource("1_script")
@@ -219,7 +249,47 @@ text = "F / RT to attack"
 horizontal_alignment = 1
 
 [node name="DeathScreenLayer" parent="." instance=ExtResource("3_death_screen")]
+
+[node name="HealthHUD" type="CanvasLayer" parent="."]
+layer = 5
+
+[node name="FogBlotches" type="ColorRect" parent="HealthHUD"]
 visible = false
+material = SubResource("ShaderMaterial_fog_blotches")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="HealthLabel" type="Label" parent="HealthHUD"]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -304.0
+offset_top = 26.0
+offset_right = -32.0
+offset_bottom = 58.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.84, 0.49, 0.51, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.01, 0.01, 0.95)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 20
+text = "HEALTH"
+
+[node name="HealthBar" type="ProgressBar" parent="HealthHUD"]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -304.0
+offset_top = 62.0
+offset_right = -32.0
+offset_bottom = 82.0
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_health_background")
+theme_override_styles/fill = SubResource("StyleBoxFlat_health_fill")
+step = 0.0
+value = 100.0
+show_percentage = false
 
 [node name="GrassFootsteps" type="AudioStreamPlayer" parent="." node_paths=PackedStringArray("animated_sprite", "body")]
 volume_db = -22.0

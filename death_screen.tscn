@@ -12,6 +12,7 @@ region = Rect2(500, 0, 2000, 3160)
 [node name="DeathScreenLayer" type="CanvasLayer"]
 process_mode = 3
 layer = 30
+visible = false
 script = ExtResource("1")
 
 [node name="Black" type="ColorRect" parent="."]

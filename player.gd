@@ -3,6 +3,7 @@ extends CharacterBody2D
 signal died
 
 const ATTACK_RANGE: float = 180.0
+const FOG_EFFECT_HEALTH_THRESHOLD: float = 0.9
 
 @export var speed: float = 750.0
 @export var gravity: float = 1400.0
@@ -17,6 +18,7 @@ const PLAYER_FOOT_EXTENT: float = 51.0
 @export var starts_armed: bool = false
 @export var attack_prompt_bloom: Node2D
 @export var attack_prompt_distance: float = 320.0
+@export_range(1.0, 100.0, 1.0) var fog_damage_per_second: float = 20.0
 
 var spawn_start: Vector2
 var is_spawning: bool = true
@@ -31,13 +33,20 @@ var is_level_complete: bool = false
 var is_entering_portal: bool = false
 var portal_walk_velocity: float = 0.0
 var attack_prompt_float: Tween
+var fog_blotch_spread: float = 0.0
+var fog_vignette_progress: float = 0.0
+var is_in_bloom_fog: bool = false
 
 @onready var player_sprite: AnimatedSprite2D = $Sprite2D
 @onready var follow_camera: Camera2D = $Camera2D
+@onready var resting_camera_offset: Vector2 = follow_camera.offset
 @onready var death_screen_layer: CanvasLayer = $DeathScreenLayer
 @onready var attack_prompt_anchor: Node2D = $AttackPromptAnchor
 @onready var attack_prompt: Label = $AttackPromptAnchor/AttackPrompt
 @onready var attack_prompt_forward_distance: float = absf(attack_prompt_anchor.position.x)
+@onready var health_bar: ProgressBar = $HealthHUD/HealthBar
+@onready var fog_blotches: ColorRect = $HealthHUD/FogBlotches
+@onready var fog_blotch_material: ShaderMaterial = fog_blotches.material
 
 func _ready() -> void:
 	add_to_group("player")
@@ -98,6 +107,7 @@ func _physics_process(_delta: float) -> void:
 	if is_respawning or is_level_complete:
 		return
 	if is_entering_portal:
+		_update_fog_blotches(false, _delta)
 		velocity.x = portal_walk_velocity
 		if is_on_floor():
 			velocity.y = 0.0
@@ -116,6 +126,16 @@ func _physics_process(_delta: float) -> void:
 			is_spawning = false
 			velocity.x = 0.0
 			player_sprite.play("idle_armed" if has_weapon else "idle")
+		return
+
+	is_in_bloom_fog = _is_in_bloom_fog()
+	if is_in_bloom_fog:
+		health_bar.value -= fog_damage_per_second * _delta
+	elif health_bar.value < health_bar.max_value:
+		health_bar.value += fog_damage_per_second * _delta
+	_update_fog_blotches(is_fog_effect_active(), _delta)
+	if health_bar.value <= 0.0:
+		_respawn()
 		return
 
 	if is_attacking and not player_sprite.is_playing():
@@ -176,6 +196,37 @@ func _physics_process(_delta: float) -> void:
 	if position.y > world_size.y + PLAYER_RADIUS:
 		_respawn()
 
+func is_fog_effect_active() -> bool:
+	return is_in_bloom_fog and health_bar.value <= health_bar.max_value * FOG_EFFECT_HEALTH_THRESHOLD
+
+func _is_in_bloom_fog() -> bool:
+	for bloom in get_tree().get_nodes_in_group("bloom_enemy"):
+		if bloom.is_player_in_fog(self):
+			return true
+	return false
+
+func _update_fog_blotches(exposed: bool, delta: float) -> void:
+	var exposure_health := health_bar.max_value * FOG_EFFECT_HEALTH_THRESHOLD
+	var effect_strength := clampf(1.0 - health_bar.value / exposure_health, 0.0, 1.0)
+	if is_entering_portal:
+		effect_strength = move_toward(fog_vignette_progress, 0.0, fog_damage_per_second * delta / exposure_health)
+	_set_fog_overlay(effect_strength, effect_strength)
+	if exposed:
+		var phase := level_elapsed * TAU
+		var shake := Vector2(sin(phase * 9.0) + 0.35 * sin(phase * 14.0), sin(phase * 11.0))
+		follow_camera.offset = resting_camera_offset + shake * 5.0 * smoothstep(0.0, 0.5, fog_blotch_spread)
+	else:
+		follow_camera.offset = resting_camera_offset
+
+func _set_fog_overlay(spread: float, vignette: float) -> void:
+	if fog_blotch_spread == spread and fog_vignette_progress == vignette:
+		return
+	fog_blotch_spread = spread
+	fog_vignette_progress = vignette
+	fog_blotches.visible = spread > 0.0 or vignette > 0.0
+	fog_blotch_material.set_shader_parameter("spread", spread)
+	fog_blotch_material.set_shader_parameter("vignette_progress", vignette)
+
 func _move_with_landing_sound() -> void:
 	var was_grounded := is_on_floor()
 	var falling_speed := velocity.y
@@ -189,6 +240,7 @@ func enter_end_portal(destination: Vector2) -> void:
 	if is_entering_portal or is_level_complete or is_respawning:
 		return
 	is_entering_portal = true
+	is_in_bloom_fog = false
 	is_attacking = false
 	is_jumping = false
 	velocity.x = 0.0
@@ -217,10 +269,12 @@ func _respawn() -> void:
 		return
 
 	is_respawning = true
+	is_in_bloom_fog = false
 	if is_instance_valid(attack_prompt_bloom):
 		attack_prompt.hide()
 	coyote_time_remaining = 0.0
 	died.emit()
+	get_tree().call_group("bloom_enemy", "enter_horror_mode")
 	is_jumping = false
 	is_attacking = false
 	velocity = Vector2.ZERO
@@ -231,6 +285,9 @@ func _respawn() -> void:
 	await get_tree().create_timer(0.5, true).timeout
 
 	global_position = spawn_start
+	health_bar.value = health_bar.max_value
+	_set_fog_overlay(0.0, 0.0)
+	follow_camera.offset = resting_camera_offset
 	velocity = Vector2.ZERO
 	is_spawning = true
 	reset_physics_interpolation()
