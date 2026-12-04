@@ -312,18 +312,18 @@ material = SubResource("ShaderMaterial_ok6jj")
 
 [node name="HealthLabel" parent="Actors/Player/HealthHUD" index="1"]
 anchors_preset = 1
-offset_left = -272.0
-offset_top = 0.0
-offset_right = 0.0
-offset_bottom = 32.0
+offset_left = -288.0
+offset_top = 15.0
+offset_right = -16.0
+offset_bottom = 47.0
 grow_horizontal = 0
 
 [node name="HealthBar" parent="Actors/Player/HealthHUD" index="2"]
 anchors_preset = 1
-offset_left = -272.0
-offset_top = 0.0
-offset_right = 0.0
-offset_bottom = 27.0
+offset_left = -284.0
+offset_top = 46.0
+offset_right = -12.0
+offset_bottom = 73.0
 grow_horizontal = 0
 
 [node name="BloomEnemy" parent="Actors" unique_id=107363105 instance=ExtResource("28_bloom")]
