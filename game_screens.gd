@@ -52,6 +52,7 @@ func show_screen(screen: Screen) -> void:
 	$Overlay/Artwork/PauseScreen.visible = screen == Screen.PAUSE
 	$Overlay/Artwork/EndScreen.visible = screen == Screen.END
 	get_tree().paused = true
+	EnergySaver.enter_menu()
 	match screen:
 		Screen.START: $Overlay/Artwork/StartScreen/StartButton.grab_focus()
 		Screen.PAUSE: $Overlay/Artwork/PauseScreen/ResumeButton.grab_focus()
@@ -78,6 +79,7 @@ func _resume() -> void:
 	await _fade_to(0.0).finished
 	current_screen = Screen.PLAYING
 	overlay.hide()
+	EnergySaver.exit_menu()
 	get_tree().paused = false
 	is_closing = false
 

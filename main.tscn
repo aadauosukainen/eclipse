@@ -33,6 +33,7 @@
 [ext_resource type="AudioStream" uid="uid://ctnh3kkkvuvou" path="res://assets/rainforest_ambience.mp3" id="38_rainforest"]
 [ext_resource type="Script" uid="uid://b4nt230lvaqef" path="res://environment_ambience.gd" id="39_ambience_script"]
 [ext_resource type="PackedScene" path="res://bloom_counter.tscn" id="40_bloom_counter"]
+[ext_resource type="Script" uid="uid://6r7n058su8lo" path="res://addons/energy_saver/energy_saver.gd" id="50_energy_saver"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_level_ceiling"]
 size = Vector2(6528, 64)
@@ -77,7 +78,7 @@ animations = [{
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_first_platform_message"]
 size = Vector2(300, 40)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_jq2sk"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_4k2k6"]
 resource_local_to_scene = true
 size = Vector2(36.3, 112.35)
 
@@ -297,7 +298,7 @@ scale = Vector2(0.7437046, 0.64884424)
 [node name="CollisionShape2D" parent="Actors/Player" index="1"]
 position = Vector2(14.254038, -66.811386)
 scale = Vector2(5.6120915, 3.8403888)
-shape = SubResource("RectangleShape2D_jq2sk")
+shape = SubResource("RectangleShape2D_4k2k6")
 
 [node name="BloomEnemy" parent="Actors" unique_id=107363105 instance=ExtResource("28_bloom")]
 position = Vector2(2199, 436)
@@ -362,6 +363,13 @@ position = Vector2(131, 792)
 rotation = -1.5680128
 
 [node name="Portals" type="Node2D" parent="." unique_id=1625588355]
+
+[node name="EnergySaverOverlay" type="CanvasLayer" parent="." unique_id=1891856869]
+layer = 40
+
+[node name="EnergySaver" type="Node" parent="EnergySaverOverlay" unique_id=918526477]
+script = ExtResource("50_energy_saver")
+use_project_settings = true
 
 [node name="GameScreens" parent="." unique_id=1721667407 node_paths=PackedStringArray("music_player") instance=ExtResource("33_screens")]
 music_player = NodePath("../EnvironmentAmbience")
