@@ -1,26 +1,22 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene format=3 uid="uid://orxuvplmcva"]
 
-[ext_resource type="Script" path="res://game_screens.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/startscreen.png" id="2"]
-[ext_resource type="Texture2D" path="res://assets/pausescreen.png" id="3"]
-[ext_resource type="Texture2D" path="res://assets/endscreen.png" id="4"]
+[ext_resource type="Script" uid="uid://bad2bg1io0ewl" path="res://game_screens.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://p3qaub3nldul" path="res://assets/startscreen.png" id="2"]
+[ext_resource type="Texture2D" uid="uid://dj536hbl483g8" path="res://assets/pausescreen.png" id="3"]
+[ext_resource type="Texture2D" uid="uid://bi4ms0ig6n0ac" path="res://assets/endscreen.png" id="4"]
+[ext_resource type="PackedScene" uid="uid://b5xba0m2ckj3h" path="res://screen_controls.tscn" id="5_controls"]
 
-[ext_resource type="PackedScene" path="res://screen_controls.tscn" id="5_controls"]
-
-[sub_resource type="SystemFont" id="Handwriting"]
-font_names = PackedStringArray("Segoe Print", "Comic Sans MS", "cursive")
-
-[sub_resource type="StyleBoxFlat" id="Normal"]
-bg_color = Color(0.61, 0.57, 0.46, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.27, 0.31, 0.21, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_left = 12
-corner_radius_bottom_right = 12
+[sub_resource type="StyleBoxFlat" id="Focus"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.82, 0.79, 0.65, 1)
+expand_margin_left = 5.0
+expand_margin_top = 5.0
+expand_margin_right = 5.0
+expand_margin_bottom = 5.0
 
 [sub_resource type="StyleBoxFlat" id="Hover"]
 bg_color = Color(0.72, 0.68, 0.56, 1)
@@ -31,73 +27,89 @@ border_width_bottom = 3
 border_color = Color(0.27, 0.31, 0.21, 1)
 corner_radius_top_left = 12
 corner_radius_top_right = 12
-corner_radius_bottom_left = 12
 corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
 
-[sub_resource type="StyleBoxFlat" id="Focus"]
-bg_color = Color(0, 0, 0, 0)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.82, 0.79, 0.65, 1)
-expand_margin_left = 5.0
-expand_margin_right = 5.0
-expand_margin_top = 5.0
-expand_margin_bottom = 5.0
+[sub_resource type="StyleBoxFlat" id="Normal"]
+bg_color = Color(0.61, 0.57, 0.46, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.27, 0.31, 0.21, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="SystemFont" id="Handwriting"]
+font_names = PackedStringArray("Segoe Print", "Comic Sans MS", "cursive")
+subpixel_positioning = 0
 
 [sub_resource type="Theme" id="MenuTheme"]
 default_font = SubResource("Handwriting")
 default_font_size = 32
 Button/colors/font_color = Color(0.25, 0.29, 0.19, 1)
+Button/colors/font_focus_color = Color(0.25, 0.29, 0.19, 1)
 Button/colors/font_hover_color = Color(0.19, 0.23, 0.14, 1)
 Button/colors/font_pressed_color = Color(0.19, 0.23, 0.14, 1)
-Button/colors/font_focus_color = Color(0.25, 0.29, 0.19, 1)
-Button/styles/normal = SubResource("Normal")
-Button/styles/hover = SubResource("Hover")
-Button/styles/pressed = SubResource("Hover")
 Button/styles/focus = SubResource("Focus")
+Button/styles/hover = SubResource("Hover")
+Button/styles/normal = SubResource("Normal")
+Button/styles/pressed = SubResource("Hover")
 Label/colors/font_color = Color(0.27, 0.31, 0.21, 1)
 
-[node name="GameScreens" type="CanvasLayer"]
+[node name="GameScreens" type="CanvasLayer" unique_id=1778683386]
 process_mode = 3
 layer = 20
 script = ExtResource("1")
 
-[node name="Overlay" type="Control" parent="."]
+[node name="Overlay" type="Control" parent="." unique_id=106076325]
 visible = false
+layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 
-[node name="Shade" type="ColorRect" parent="Overlay"]
+[node name="Shade" type="ColorRect" parent="Overlay" unique_id=992626663]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 color = Color(0.015, 0.02, 0.01, 0.8)
 
-[node name="Artwork" type="Control" parent="Overlay"]
+[node name="Artwork" type="Control" parent="Overlay" unique_id=87108484]
+anchors_preset = 0
 offset_right = 1920.0
 offset_bottom = 1080.0
 theme = SubResource("MenuTheme")
 
-[node name="StartScreen" type="TextureRect" parent="Overlay/Artwork"]
+[node name="StartScreen" type="TextureRect" parent="Overlay/Artwork" unique_id=204481058]
 visible = false
+layout_mode = 0
 offset_right = 1920.0
 offset_bottom = 1080.0
+mouse_filter = 2
 texture = ExtResource("2")
 expand_mode = 1
-mouse_filter = 2
 
-[node name="Controls" parent="Overlay/Artwork/StartScreen" instance=ExtResource("5_controls")]
+[node name="Controls" parent="Overlay/Artwork/StartScreen" unique_id=800840564 instance=ExtResource("5_controls")]
+layout_mode = 0
+offset_left = 476.0
+offset_top = 619.0
+offset_right = 1436.0
+offset_bottom = 794.0
 
-[node name="JumpscareWarning" type="Label" parent="Overlay/Artwork/StartScreen"]
+[node name="JumpscareWarning" type="Label" parent="Overlay/Artwork/StartScreen" unique_id=2108306935]
+layout_mode = 0
 offset_left = 260.0
 offset_top = 840.0
 offset_right = 1660.0
 offset_bottom = 950.0
-mouse_filter = 2
 theme_override_colors/font_color = Color(0.85, 0.025, 0.025, 1)
 theme_override_colors/font_outline_color = Color(0.05, 0.01, 0.01, 1)
 theme_override_constants/outline_size = 3
@@ -107,89 +119,116 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="PauseScreen" type="TextureRect" parent="Overlay/Artwork"]
-visible = false
-offset_right = 1920.0
-offset_bottom = 1080.0
-texture = ExtResource("3")
-expand_mode = 1
-mouse_filter = 2
-
-[node name="Controls" parent="Overlay/Artwork/PauseScreen" instance=ExtResource("5_controls")]
-
-[node name="MusicVolume" type="HBoxContainer" parent="Overlay/Artwork/PauseScreen"]
-offset_left = 560.0
-offset_top = 835.0
-offset_right = 1360.0
-offset_bottom = 895.0
-theme_override_constants/separation = 24
-
-[node name="Label" type="Label" parent="Overlay/Artwork/PauseScreen/MusicVolume"]
-layout_mode = 2
-text = "Music volume"
-mouse_filter = 2
-
-[node name="Slider" type="HSlider" parent="Overlay/Artwork/PauseScreen/MusicVolume"]
-custom_minimum_size = Vector2(320, 48)
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
-max_value = 100.0
-step = 1.0
-value = 44.0
-editable = true
-
-[node name="Value" type="Label" parent="Overlay/Artwork/PauseScreen/MusicVolume"]
-custom_minimum_size = Vector2(100, 0)
-layout_mode = 2
-text = "44%"
-horizontal_alignment = 2
-mouse_filter = 2
-
-[node name="EndScreen" type="TextureRect" parent="Overlay/Artwork"]
-visible = false
-offset_right = 1920.0
-offset_bottom = 1080.0
-texture = ExtResource("4")
-expand_mode = 1
-mouse_filter = 2
-
-[node name="StartButton" type="Button" parent="Overlay/Artwork/StartScreen"]
+[node name="StartButton" type="Button" parent="Overlay/Artwork/StartScreen" unique_id=1084997903]
+layout_mode = 0
 offset_left = 800.0
 offset_top = 465.0
 offset_right = 1120.0
 offset_bottom = 545.0
 text = "Start"
 
-[node name="ResumeButton" type="Button" parent="Overlay/Artwork/PauseScreen"]
+[node name="ExitButton" type="Button" parent="Overlay/Artwork/StartScreen" unique_id=1486925520]
+layout_mode = 0
+offset_left = 1650.0
+offset_top = 970.0
+offset_right = 1860.0
+offset_bottom = 1030.0
+theme_override_font_sizes/font_size = 24
+text = "Exit game"
+
+[node name="PauseScreen" type="TextureRect" parent="Overlay/Artwork" unique_id=753780094]
+visible = false
+layout_mode = 0
+offset_right = 1920.0
+offset_bottom = 1080.0
+mouse_filter = 2
+texture = ExtResource("3")
+expand_mode = 1
+
+[node name="Controls" parent="Overlay/Artwork/PauseScreen" unique_id=1777039831 instance=ExtResource("5_controls")]
+layout_mode = 0
+offset_left = 481.0
+offset_top = 624.0
+offset_right = 1441.0
+offset_bottom = 799.0
+
+[node name="MusicVolume" type="HBoxContainer" parent="Overlay/Artwork/PauseScreen" unique_id=1298416714]
+layout_mode = 0
+offset_left = 560.0
+offset_top = 835.0
+offset_right = 1360.0
+offset_bottom = 895.0
+theme_override_constants/separation = 24
+
+[node name="Label" type="Label" parent="Overlay/Artwork/PauseScreen/MusicVolume" unique_id=643543146]
+layout_mode = 2
+text = "Music volume"
+
+[node name="Slider" type="HSlider" parent="Overlay/Artwork/PauseScreen/MusicVolume" unique_id=988846901]
+custom_minimum_size = Vector2(320, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+value = 44.0
+
+[node name="Value" type="Label" parent="Overlay/Artwork/PauseScreen/MusicVolume" unique_id=1756846385]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+text = "44%"
+horizontal_alignment = 2
+
+[node name="ResumeButton" type="Button" parent="Overlay/Artwork/PauseScreen" unique_id=46705044]
+layout_mode = 0
 offset_left = 610.0
 offset_top = 465.0
 offset_right = 930.0
 offset_bottom = 545.0
 text = "Resume"
 
-[node name="RestartButton" type="Button" parent="Overlay/Artwork/PauseScreen"]
+[node name="RestartButton" type="Button" parent="Overlay/Artwork/PauseScreen" unique_id=2129754785]
+layout_mode = 0
 offset_left = 990.0
 offset_top = 465.0
 offset_right = 1310.0
 offset_bottom = 545.0
 text = "Restart"
 
-[node name="RestartButton" type="Button" parent="Overlay/Artwork/EndScreen"]
+[node name="ExitButton" type="Button" parent="Overlay/Artwork/PauseScreen" unique_id=282041598]
+layout_mode = 0
+offset_left = 1650.0
+offset_top = 970.0
+offset_right = 1860.0
+offset_bottom = 1030.0
+theme_override_font_sizes/font_size = 24
+text = "Exit game"
+
+[node name="EndScreen" type="TextureRect" parent="Overlay/Artwork" unique_id=263431851]
+visible = false
+layout_mode = 0
+offset_right = 1920.0
+offset_bottom = 1080.0
+mouse_filter = 2
+texture = ExtResource("4")
+expand_mode = 1
+
+[node name="RestartButton" type="Button" parent="Overlay/Artwork/EndScreen" unique_id=173548785]
+layout_mode = 0
 offset_left = 610.0
 offset_top = 465.0
 offset_right = 930.0
 offset_bottom = 545.0
 text = "Restart"
 
-[node name="NextLevelButton" type="Button" parent="Overlay/Artwork/EndScreen"]
+[node name="NextLevelButton" type="Button" parent="Overlay/Artwork/EndScreen" unique_id=149962258]
+layout_mode = 0
 offset_left = 990.0
 offset_top = 465.0
 offset_right = 1310.0
 offset_bottom = 545.0
 text = "Next level"
 
-[node name="TimeLabel" type="Label" parent="Overlay/Artwork/EndScreen"]
+[node name="TimeLabel" type="Label" parent="Overlay/Artwork/EndScreen" unique_id=1245732952]
+layout_mode = 0
 offset_left = 600.0
 offset_top = 640.0
 offset_right = 1320.0
@@ -197,23 +236,9 @@ offset_bottom = 720.0
 text = "Time: 00:00.00"
 horizontal_alignment = 1
 vertical_alignment = 1
-mouse_filter = 2
 
-[node name="ExitButton" type="Button" parent="Overlay/Artwork/StartScreen"]
-offset_left = 1650.0
-offset_top = 970.0
-offset_right = 1860.0
-offset_bottom = 1030.0
-theme_override_font_sizes/font_size = 24
-text = "Exit game"
-[node name="ExitButton" type="Button" parent="Overlay/Artwork/PauseScreen"]
-offset_left = 1650.0
-offset_top = 970.0
-offset_right = 1860.0
-offset_bottom = 1030.0
-theme_override_font_sizes/font_size = 24
-text = "Exit game"
-[node name="ExitButton" type="Button" parent="Overlay/Artwork/EndScreen"]
+[node name="ExitButton" type="Button" parent="Overlay/Artwork/EndScreen" unique_id=1986915643]
+layout_mode = 0
 offset_left = 1650.0
 offset_top = 970.0
 offset_right = 1860.0
@@ -222,19 +247,11 @@ theme_override_font_sizes/font_size = 24
 text = "Exit game"
 
 [connection signal="pressed" from="Overlay/Artwork/StartScreen/StartButton" to="." method="_resume"]
-
-[connection signal="pressed" from="Overlay/Artwork/PauseScreen/ResumeButton" to="." method="_resume"]
-
-[connection signal="pressed" from="Overlay/Artwork/PauseScreen/RestartButton" to="." method="_restart"]
-
-[connection signal="pressed" from="Overlay/Artwork/EndScreen/RestartButton" to="." method="_restart"]
-
-[connection signal="pressed" from="Overlay/Artwork/EndScreen/NextLevelButton" to="." method="_next_level"]
-
-[connection signal="value_changed" from="Overlay/Artwork/PauseScreen/MusicVolume/Slider" to="." method="_on_music_volume_changed"]
-
 [connection signal="pressed" from="Overlay/Artwork/StartScreen/ExitButton" to="." method="_exit_game"]
-
+[connection signal="value_changed" from="Overlay/Artwork/PauseScreen/MusicVolume/Slider" to="." method="_on_music_volume_changed"]
+[connection signal="pressed" from="Overlay/Artwork/PauseScreen/ResumeButton" to="." method="_resume"]
+[connection signal="pressed" from="Overlay/Artwork/PauseScreen/RestartButton" to="." method="_restart"]
 [connection signal="pressed" from="Overlay/Artwork/PauseScreen/ExitButton" to="." method="_exit_game"]
-
+[connection signal="pressed" from="Overlay/Artwork/EndScreen/RestartButton" to="." method="_restart"]
+[connection signal="pressed" from="Overlay/Artwork/EndScreen/NextLevelButton" to="." method="_next_level"]
 [connection signal="pressed" from="Overlay/Artwork/EndScreen/ExitButton" to="." method="_exit_game"]

@@ -1,5 +1,7 @@
 extends CanvasLayer
 
+const AttackBinding = preload("res://attack_binding.gd")
+
 enum Screen { PLAYING, START, PAUSE, END }
 
 @export_range(0.05, 0.5, 0.01) var fade_duration: float = 0.16
@@ -19,6 +21,9 @@ var is_closing: bool = false
 
 func _ready() -> void:
 	add_to_group("game_screens")
+	var attack_binding := AttackBinding.display_text()
+	$Overlay/Artwork/StartScreen/Controls/Actions/AttackKey.text = attack_binding
+	$Overlay/Artwork/PauseScreen/Controls/Actions/AttackKey.text = attack_binding
 	music_slider.set_value_no_signal(music_volume)
 	_on_music_volume_changed(music_volume)
 	get_viewport().size_changed.connect(_fit_artwork)

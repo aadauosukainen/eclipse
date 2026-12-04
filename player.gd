@@ -3,6 +3,7 @@ extends CharacterBody2D
 signal died
 
 const ATTACK_RANGE: float = 180.0
+const AttackBinding = preload("res://attack_binding.gd")
 const FOG_EFFECT_HEALTH_THRESHOLD: float = 0.9
 
 @export var speed: float = 750.0
@@ -50,6 +51,7 @@ var is_in_bloom_fog: bool = false
 
 func _ready() -> void:
 	add_to_group("player")
+	attack_prompt.text = "%s to attack" % AttackBinding.display_text()
 	has_weapon = starts_armed
 	spawn_start = position
 	# Keep the camera in the player's interpolated transform hierarchy so its
@@ -85,7 +87,7 @@ func _show_attack_prompt() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not has_weapon:
 		return
-	if Input.is_action_just_pressed_by_event("attack", event):
+	if (event is InputEventMouseButton and event.is_action_pressed(&"attack")) or Input.is_action_just_pressed_by_event(&"attack", event):
 		_attack()
 
 func _attack() -> void:

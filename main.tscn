@@ -18,6 +18,7 @@
 [ext_resource type="Texture2D" uid="uid://cfgwjwlkhs7yu" path="res://assets/creature3-look.png" id="23_creature_tail_look_2"]
 [ext_resource type="Script" uid="uid://b1tkvhexrp13y" path="res://creature_animation.gd" id="24_creature_animation"]
 [ext_resource type="Texture2D" uid="uid://dbwe5c0c5mtny" path="res://assets/overhang.png" id="25_overhang"]
+[ext_resource type="Shader" uid="uid://bbrftnpkokxyw" path="res://fog_blotches.gdshader" id="26_0rl1p"]
 [ext_resource type="Texture2D" uid="uid://be8g7m8fkwlqf" path="res://assets/overhang-branch.png" id="26_overhang_branch"]
 [ext_resource type="PackedScene" path="res://portal_structure.tscn" id="27_portal_structure"]
 [ext_resource type="PackedScene" path="res://bloom.tscn" id="28_bloom"]
@@ -25,7 +26,7 @@
 [ext_resource type="Texture2D" uid="uid://q116g018xiii" path="res://assets/reddimension.png" id="30_red_dimension"]
 [ext_resource type="Texture2D" uid="uid://cx8mf5o33ecr5" path="res://assets/bluedimension.png" id="31_blue_dimension"]
 [ext_resource type="Script" uid="uid://beeks8xwfaq1q" path="res://parallax_background.gd" id="32_background"]
-[ext_resource type="PackedScene" path="res://game_screens.tscn" id="33_screens"]
+[ext_resource type="PackedScene" uid="uid://orxuvplmcva" path="res://game_screens.tscn" id="33_screens"]
 [ext_resource type="PackedScene" path="res://red_portal.tscn" id="34_red_portal"]
 [ext_resource type="PackedScene" path="res://platform_message.tscn" id="35_platform_message"]
 [ext_resource type="PackedScene" path="res://bloom_heartbeat.tscn" id="36_heartbeat"]
@@ -78,9 +79,15 @@ animations = [{
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_first_platform_message"]
 size = Vector2(300, 40)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_4k2k6"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_0rl1p"]
 resource_local_to_scene = true
 size = Vector2(36.3, 112.35)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ok6jj"]
+resource_local_to_scene = true
+shader = ExtResource("26_0rl1p")
+shader_parameter/spread = 0.0
+shader_parameter/vignette_progress = 0.0
 
 [node name="Main" type="Node2D" unique_id=846944286]
 
@@ -298,7 +305,26 @@ scale = Vector2(0.7437046, 0.64884424)
 [node name="CollisionShape2D" parent="Actors/Player" index="1"]
 position = Vector2(14.254038, -66.811386)
 scale = Vector2(5.6120915, 3.8403888)
-shape = SubResource("RectangleShape2D_4k2k6")
+shape = SubResource("RectangleShape2D_0rl1p")
+
+[node name="FogBlotches" parent="Actors/Player/HealthHUD" index="0"]
+material = SubResource("ShaderMaterial_ok6jj")
+
+[node name="HealthLabel" parent="Actors/Player/HealthHUD" index="1"]
+anchors_preset = 1
+offset_left = -272.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 32.0
+grow_horizontal = 0
+
+[node name="HealthBar" parent="Actors/Player/HealthHUD" index="2"]
+anchors_preset = 1
+offset_left = -272.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 27.0
+grow_horizontal = 0
 
 [node name="BloomEnemy" parent="Actors" unique_id=107363105 instance=ExtResource("28_bloom")]
 position = Vector2(2199, 436)
